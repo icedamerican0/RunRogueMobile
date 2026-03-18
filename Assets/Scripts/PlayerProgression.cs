@@ -9,9 +9,24 @@ public class PlayerProgression : MonoBehaviour
     public UpgradeUI upgradeUI;
     public PlayerHealth playerHealth;
 
+    private PlayerStats stats;
+
+    void Awake()
+    {
+        stats = GetComponent<PlayerStats>();
+    }
+
     public void AddXP(int amount)
     {
-        currentXP += amount;
+        int finalXP = amount;
+
+        if (stats != null)
+        {
+            finalXP = Mathf.Max(1, Mathf.RoundToInt(amount * stats.GetXPMultiplier()));
+        }
+
+        currentXP += finalXP;
+        Debug.Log("[PlayerProgression] XP 획득: +" + finalXP + " / 현재 XP: " + currentXP);
 
         while (currentXP >= xpToNext)
         {
@@ -23,7 +38,9 @@ public class PlayerProgression : MonoBehaviour
     public void ForceLevelUpNoPopup()
     {
         level++;
-        xpToNext = Mathf.RoundToInt(xpToNext * 1.25f + 1);
+
+        // 기존보다 훨씬 완만한 성장
+        xpToNext = Mathf.RoundToInt(xpToNext * 1.12f + 1f);
 
         if (playerHealth != null)
             playerHealth.HealToFull();
@@ -38,7 +55,11 @@ public class PlayerProgression : MonoBehaviour
     void LevelUpAndShowUpgrade()
     {
         level++;
-        xpToNext = Mathf.RoundToInt(xpToNext * 1.25f + 1);
+
+        // 기존보다 훨씬 덜 빡세게 조정
+        xpToNext = Mathf.RoundToInt(xpToNext * 1.12f + 1f);
+
+        Debug.Log("[PlayerProgression] 현재 레벨: " + level + " / 다음 필요 XP: " + xpToNext);
 
         if (playerHealth != null)
             playerHealth.HealToFull();

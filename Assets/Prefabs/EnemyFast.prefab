@@ -201,3 +201,5 @@ MonoBehaviour:
   maxHP: 3
   xpOrbPrefab: {fileID: 1067990062704555786, guid: 8f1b8994e5963480990525b9f66679c1, type: 3}
   xpDropAmount: 1
+  showDamageNumbers: 1
+  damageNumberOffset: {x: 0, y: 0.7, z: 0}

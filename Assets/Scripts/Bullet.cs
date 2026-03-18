@@ -8,6 +8,7 @@ public class Bullet : MonoBehaviour
     public float lifeTime = 1.2f;
 
     private Rigidbody2D rb;
+    private PlayerStats ownerStats;
 
     void Awake()
     {
@@ -21,7 +22,11 @@ public class Bullet : MonoBehaviour
         Destroy(gameObject, lifeTime);
     }
 
-    // AutoShooter가 이 함수를 호출해서 "발사" 시킴
+    public void SetOwnerStats(PlayerStats stats)
+    {
+        ownerStats = stats;
+    }
+
     public void Fire(Vector2 dir)
     {
         dir = dir.normalized;
@@ -33,7 +38,18 @@ public class Bullet : MonoBehaviour
         if (!other.CompareTag("Enemy")) return;
 
         Health h = other.GetComponent<Health>();
-        if (h != null) h.TakeDamage(damage);
+        if (h != null)
+        {
+            int finalDamage = damage;
+            bool isCritical = false;
+
+            if (ownerStats != null)
+            {
+                finalDamage = ownerStats.GetCombatDamage(damage, out isCritical, true);
+            }
+
+            h.TakeDamage(finalDamage, isCritical);
+        }
 
         Destroy(gameObject);
     }

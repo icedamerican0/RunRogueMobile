@@ -15,15 +15,72 @@ public class PlayerHealth : MonoBehaviour
     private SpriteRenderer sr;
     private Color originalColor;
 
+    private PlayerStats stats;
+    private int baseMaxHP;
+    private float regenBuffer = 0f;
+
     void Awake()
     {
+        baseMaxHP = maxHP;
         currentHP = maxHP;
-        sr = GetComponent<SpriteRenderer>();
 
+        sr = GetComponent<SpriteRenderer>();
         if (sr != null)
             originalColor = sr.color;
 
+        stats = GetComponent<PlayerStats>();
+
+        RefreshMaxHPFromStats();
         UpdateHPUI();
+    }
+
+    void Update()
+    {
+        HandleRegen();
+    }
+
+    void HandleRegen()
+    {
+        if (stats == null) return;
+        if (currentHP >= maxHP) return;
+
+        float regenPerSecond = stats.GetRegenPerSecond();
+        if (regenPerSecond <= 0f) return;
+
+        regenBuffer += regenPerSecond * Time.deltaTime;
+
+        if (regenBuffer >= 1f)
+        {
+            int healAmount = Mathf.FloorToInt(regenBuffer);
+            regenBuffer -= healAmount;
+            Heal(healAmount);
+        }
+    }
+
+    public void RefreshMaxHPFromStats()
+    {
+        int oldMaxHP = maxHP;
+
+        int bonusHP = 0;
+        if (stats != null)
+            bonusHP = stats.GetBonusMaxHP();
+
+        maxHP = baseMaxHP + bonusHP;
+
+        if (maxHP < 1)
+            maxHP = 1;
+
+        if (maxHP > oldMaxHP)
+        {
+            currentHP += (maxHP - oldMaxHP);
+        }
+
+        if (currentHP > maxHP)
+            currentHP = maxHP;
+
+        UpdateHPUI();
+
+        Debug.Log("[PlayerHealth] MaxHP 갱신 -> " + maxHP + " / CurrentHP -> " + currentHP);
     }
 
     public void TakeDamage(int damage)
@@ -44,6 +101,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void HealToFull()
     {
+        RefreshMaxHPFromStats();
         currentHP = maxHP;
         Debug.Log("레벨업 풀회복! 현재 HP: " + currentHP);
         UpdateHPUI();

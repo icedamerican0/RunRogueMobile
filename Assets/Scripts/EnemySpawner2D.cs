@@ -10,7 +10,7 @@ public class EnemySpawner2D : MonoBehaviour
 
     [Header("Spawn Timing")]
     public float startSpawnInterval = 2.0f;
-    public float minSpawnInterval = 0.3f;
+    public float minSpawnInterval = 0.35f;
     public float difficultyRamp = 0.05f;
 
     private Transform player;
@@ -32,6 +32,8 @@ public class EnemySpawner2D : MonoBehaviour
         currentStage = stage;
         elapsedTime = 0f;
         timer = 0f;
+
+        Debug.Log("[EnemySpawner2D] 스테이지 세팅: " + currentStage);
     }
 
     public void ClearAllNormalEnemies()
@@ -42,7 +44,6 @@ public class EnemySpawner2D : MonoBehaviour
         {
             if (enemy == null) continue;
 
-            // 보스는 남기고 일반 몹만 지움
             BossEnemy boss = enemy.GetComponent<BossEnemy>();
             if (boss != null) continue;
 
@@ -64,17 +65,35 @@ public class EnemySpawner2D : MonoBehaviour
 
         elapsedTime += Time.deltaTime;
 
-        float currentInterval = Mathf.Max(
+        float baseInterval = Mathf.Max(
             minSpawnInterval,
             startSpawnInterval - elapsedTime * difficultyRamp
         );
+
+        float stageIntervalMultiplier = 1f;
+        if (StageManager.Instance != null)
+        {
+            stageIntervalMultiplier = StageManager.Instance.GetSpawnIntervalMultiplier();
+        }
+
+        float currentInterval = baseInterval * stageIntervalMultiplier;
 
         timer += Time.deltaTime;
 
         if (timer >= currentInterval)
         {
             timer = 0f;
-            SpawnEnemy();
+
+            int spawnCount = 1;
+            if (StageManager.Instance != null)
+            {
+                spawnCount += StageManager.Instance.GetExtraSpawnCount();
+            }
+
+            for (int i = 0; i < spawnCount; i++)
+            {
+                SpawnEnemy();
+            }
         }
     }
 
@@ -82,6 +101,12 @@ public class EnemySpawner2D : MonoBehaviour
     {
         Vector2 center = player.position;
         Vector2 dir = Random.insideUnitCircle.normalized;
+
+        if (dir == Vector2.zero)
+        {
+            dir = Vector2.right;
+        }
+
         float dist = Random.Range(minDistanceFromPlayer, spawnRadius);
         Vector2 spawnPos = center + dir * dist;
 
@@ -116,7 +141,11 @@ public class EnemySpawner2D : MonoBehaviour
         Health h = enemy.GetComponent<Health>();
         if (h != null)
         {
-            h.maxHP = Mathf.RoundToInt(h.maxHP * StageManager.Instance.GetEnemyHPMultiplier());
+            int scaledHP = Mathf.RoundToInt(h.maxHP * StageManager.Instance.GetEnemyHPMultiplier());
+            int scaledXP = Mathf.Max(1, Mathf.RoundToInt(h.xpDropAmount * StageManager.Instance.GetEnemyXPMultiplier()));
+
+            h.SetMaxHPAndFullHeal(scaledHP);
+            h.SetXPDropAmount(scaledXP);
         }
 
         EnemyAI2D ai = enemy.GetComponent<EnemyAI2D>();
@@ -128,7 +157,7 @@ public class EnemySpawner2D : MonoBehaviour
         DamageOnContact dmg = enemy.GetComponent<DamageOnContact>();
         if (dmg != null)
         {
-            dmg.damage = Mathf.RoundToInt(dmg.damage * StageManager.Instance.GetEnemyDamageMultiplier());
+            dmg.damage = Mathf.Max(1, Mathf.RoundToInt(dmg.damage * StageManager.Instance.GetEnemyDamageMultiplier()));
         }
     }
 }

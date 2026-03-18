@@ -142,3 +142,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::XPOrb
   xpAmount: 1
+  baseAttractDistance: 3
+  moveSpeed: 6

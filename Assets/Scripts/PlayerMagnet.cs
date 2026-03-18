@@ -2,11 +2,24 @@ using UnityEngine;
 
 public class PlayerMagnet : MonoBehaviour
 {
-    public float magnetBonus = 0f;
+    public float baseMagnetBonus = 0f;
 
-    public void IncreaseMagnet(float amount)
+    private PlayerStats stats;
+
+    void Awake()
     {
-        magnetBonus += amount;
-        Debug.Log("XP 자석 증가! 현재 보너스: " + magnetBonus);
+        stats = GetComponent<PlayerStats>();
+    }
+
+    public float GetCurrentMagnetBonus()
+    {
+        float bonus = baseMagnetBonus;
+
+        if (stats != null)
+        {
+            bonus += stats.GetMagnetBonus();
+        }
+
+        return bonus;
     }
 }

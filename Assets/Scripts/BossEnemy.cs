@@ -9,6 +9,7 @@ public class BossEnemy : MonoBehaviour
 
     private BossHPUI bossHPUI;
     private Health myHealth;
+    private bool defeated = false;
 
     void Start()
     {
@@ -17,7 +18,7 @@ public class BossEnemy : MonoBehaviour
 
         if (bossHPUI != null && myHealth != null)
         {
-            bossHPUI.SetBoss(myHealth, myHealth.GetMaxHP());
+            bossHPUI.SetBoss(myHealth);
         }
 
         if (StageManager.Instance != null)
@@ -26,8 +27,17 @@ public class BossEnemy : MonoBehaviour
         }
     }
 
+    public void ScaleBossXP(float multiplier)
+    {
+        xpPerOrb = Mathf.Max(1, Mathf.RoundToInt(xpPerOrb * multiplier));
+        xpOrbCount = Mathf.Max(1, Mathf.RoundToInt(xpOrbCount * (1f + (multiplier - 1f) * 0.35f)));
+    }
+
     public void OnBossDefeated()
     {
+        if (defeated) return;
+        defeated = true;
+
         if (xpOrbPrefab != null)
         {
             for (int i = 0; i < xpOrbCount; i++)
@@ -57,5 +67,7 @@ public class BossEnemy : MonoBehaviour
         {
             StageManager.Instance.OnBossDefeated();
         }
+
+        Debug.Log("[BossEnemy] 보스 처치 완료");
     }
 }

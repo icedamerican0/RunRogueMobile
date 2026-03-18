@@ -1,34 +1,40 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
 public class EnemyAI2D : MonoBehaviour
 {
-    public float moveSpeed = 2.5f;
+    public float moveSpeed = 2f;
 
-    private Transform target;
+    private Transform player;
     private Rigidbody2D rb;
+
+    private float speedMultiplier = 1f;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0f;
     }
 
     void Start()
     {
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        if (playerObj != null) target = playerObj.transform;
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null)
+        {
+            player = p.transform;
+        }
     }
 
     void FixedUpdate()
     {
-        if (target == null)
-        {
-            rb.linearVelocity = Vector2.zero;
-            return;
-        }
+        if (player == null) return;
 
-        Vector2 dir = ((Vector2)target.position - rb.position).normalized;
-        rb.linearVelocity = dir * moveSpeed;
+        Vector2 dir = (player.position - transform.position).normalized;
+        float finalSpeed = moveSpeed * speedMultiplier;
+
+        rb.linearVelocity = dir * finalSpeed;
+    }
+
+    public void SetSpeedMultiplier(float multiplier)
+    {
+        speedMultiplier = multiplier;
     }
 }

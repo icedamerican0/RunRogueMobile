@@ -26,7 +26,7 @@ public class XPOrb : MonoBehaviour
 
         float bonusDistance = 0f;
         if (playerMagnet != null)
-            bonusDistance = playerMagnet.magnetBonus;
+            bonusDistance = playerMagnet.GetCurrentMagnetBonus();
 
         float currentAttractDistance = baseAttractDistance + bonusDistance;
 
